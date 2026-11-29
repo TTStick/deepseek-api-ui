@@ -66,7 +66,7 @@ targets:
           fi
           mkdir -p "$DEST"
           rsync -a --delete "$WEB_DIR/dist/" "$DEST/"
-touch "$DEST/.gitkeep"
+          touch "$DEST/.gitkeep"
 
   WyDeepSeekUITests:
     type: bundle.ui-testing

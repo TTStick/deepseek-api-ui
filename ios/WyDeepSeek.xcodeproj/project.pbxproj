@@ -314,7 +314,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\nexport PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\nWEB_DIR=\"$SRCROOT/../mobile\"\nDEST=\"$SRCROOT/WyDeepSeek/WebApp\"\nif [ \"${SKIP_WEB_BUILD:-0}\" != \"1\" ]; then\n  cd \"$WEB_DIR\"\n  if ! command -v pnpm >/dev/null 2>&1; then\n    echo \"error: pnpm not found; install Node.js 22+ and pnpm, or build mobile/dist manually and set SKIP_WEB_BUILD=1\" >&2\n    exit 1\n  fi\n  if [ ! -d node_modules ]; then\n    pnpm install --no-frozen-lockfile\n  fi\n  pnpm build\nfi\nmkdir -p \"$DEST\"\nrsync -a --delete \"$WEB_DIR/dist/\" \"$DEST/\"\n";
+			shellScript = "set -eu\nexport PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\nWEB_DIR=\"$SRCROOT/../mobile\"\nDEST=\"$SRCROOT/WyDeepSeek/WebApp\"\nif [ \"${SKIP_WEB_BUILD:-0}\" != \"1\" ]; then\n  cd \"$WEB_DIR\"\n  if ! command -v pnpm >/dev/null 2>&1; then\n    echo \"error: pnpm not found; install Node.js 22+ and pnpm, or build mobile/dist manually and set SKIP_WEB_BUILD=1\" >&2\n    exit 1\n  fi\n  if [ ! -d node_modules ]; then\n    pnpm install --no-frozen-lockfile\n  fi\n  pnpm build\nfi\nmkdir -p \"$DEST\"\nrsync -a --delete \"$WEB_DIR/dist/\" \"$DEST/\"\ntouch \"$DEST/.gitkeep\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

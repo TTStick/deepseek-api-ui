@@ -36,8 +36,8 @@ WyDeepSeek 不是“套壳聊天页”，而是一套**单用户、可自托管*
 
 > 会话存储：Web 使用 IndexedDB，手机使用原生 SQLite，服务端负责汇合、校验与加密落盘。
 
-> 手机端不保存服务端的 DeepSeek Key：文本聊天、记忆、压缩与 Agent 都走 `手机 → 自建服务端 → DeepSeek`。
-> 只有图片 / 文件附件上传仍需要 App 内配置自己的 DeepSeek Key（走 Files API）。
+> 手机端不保存服务端的 DeepSeek Key：文本聊天、记忆、压缩、Agent 与附件上传都走 `手机 → 自建服务端 → DeepSeek`。
+> 服务器模式下图片 / 文件由服务端用同一把 Key 代传 Files API，手机无需额外配置；自定义 endpoint 模式则把附件作为本地内容随消息发送。
 
 ## 目录
 
@@ -396,7 +396,7 @@ open WyDeepSeek.xcodeproj
 - **服务器地址**：`http://<电脑局域网IP>:8090`（开发）或 `https://你的域名`（公网）
 - **访问密码**：Web 端设置的访问密码（未设置可留空）
 - 公网必须 HTTPS；局域网 HTTP 仅用于可信 Wi-Fi。
-- 纯文本聊天、记忆、压缩与 Agent 不需要手机自带 Key；**图片 / 附件上传**仍走 DeepSeek Files API，需要在 App 内额外配置自己的 DeepSeek Key。
+- 纯文本聊天、记忆、压缩与 Agent 不需要手机自带 Key；服务器模式下**图片 / 附件上传**也由服务端代传 Files API，手机无需配置 Key。
 
 ## 配置
 
@@ -454,6 +454,7 @@ open WyDeepSeek.xcodeproj
 | `GET/PUT/DELETE` | `/api/sessions`、`/api/sessions/:id` | 会话列表 / 读取 / 同步 / 删除 |
 | `GET` | `/api/usage` | Token、速度、余额、成本统计 |
 | `GET/POST/DELETE` | `/api/agent/*` | 工作区文件树、文件、SSH 测试、参考资料 |
+| `POST/DELETE` | `/api/files` | 服务器模式附件上传 / 删除（服务端代传 DeepSeek Files API） |
 | `GET/DELETE` | `/api/memory/*` | 记忆状态、结论列表 / 删除 |
 | `GET/PUT` | `/api/server-config` | 图形化服务端运行时配置（Key 不回显） |
 | `POST` | `/api/auth/login`、`/api/auth/logout`、`/api/auth/password` | 登录 / 登出撤销 / 改密 |

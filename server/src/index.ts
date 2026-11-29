@@ -7,6 +7,7 @@ import { registerAuth, registerAuthGuard } from './routes/auth.js'
 import { registerChat } from './routes/chat.js'
 import { registerConfig } from './routes/config.js'
 import { registerExport } from './routes/export.js'
+import { registerFiles } from './routes/files.js'
 import { registerMemory } from './routes/memory.js'
 import { registerMobile } from './routes/mobile.js'
 import { registerSessions } from './routes/sessions.js'
@@ -78,6 +79,7 @@ app.register(registerChat, { prefix: '/api' })
 app.register(registerMemory, { prefix: '/api' })
 app.register(registerAgent, { prefix: '/api' })
 app.register(registerExport, { prefix: '/api' })
+app.register(registerFiles, { prefix: '/api' })
 app.register(registerMobile, { prefix: '/api' })
 app.register(registerSessions, { prefix: '/api' })
 app.register(registerUsage, { prefix: '/api' })

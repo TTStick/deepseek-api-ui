@@ -346,6 +346,45 @@ final class BridgeUITests: XCTestCase {
         attach(app.screenshot(), "image-saved")
     }
 
+    func testServerModePhotoUpload() throws {
+        let app = launchServerSeeded()
+        app.launch()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 40))
+
+        let upload = web.buttons["上传文件"].firstMatch
+        XCTAssertTrue(upload.waitForExistence(timeout: 15), "Upload button missing")
+        upload.tap()
+        sleep(2)
+        web.coordinate(withNormalizedOffset: CGVector(dx: 0.13, dy: 0.76)).tap()
+        sleep(2)
+
+        let composer = web.textViews.firstMatch
+        XCTAssertTrue(composer.waitForExistence(timeout: 10), "Composer missing after photo pick")
+        composer.tap()
+        composer.typeText("图片上传测试")
+        let send = web.buttons["发送"].firstMatch
+        XCTAssertTrue(send.waitForExistence(timeout: 10), "Send button missing")
+
+        // Wait for the server-side /api/files upload to finish before sending.
+        let failed = web.staticTexts["上传失败"].firstMatch
+        for _ in 0..<20 {
+            if send.isEnabled && !failed.exists {
+                break
+            }
+            sleep(1)
+        }
+        XCTAssertFalse(failed.exists, "Server upload failed")
+        XCTAssertTrue(send.isEnabled, "Send stayed disabled after upload")
+        send.tap()
+
+        let reply = web.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "images=1")
+        ).firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 45), "Image block did not reach /api/chat")
+        attach(app.screenshot(), "server-photo-upload")
+    }
+
     func testIPadLandscapeLayout() throws {
         try XCTSkipUnless(
             UIDevice.current.userInterfaceIdiom == .pad,

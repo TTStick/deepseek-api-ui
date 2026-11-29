@@ -36,9 +36,10 @@ WyDeepSeek is a **single-user, self-hosted agent workspace**, not another chat w
 
 > Session storage: IndexedDB on the web, native SQLite on phones, and the server as the encrypted meeting point.
 
-> Phones never store the server's DeepSeek key: text chat, memory, compression and the agent all go
-> `phone → your server → DeepSeek`. Only image/file uploads use a DeepSeek key configured in the app
-> (via the Files API).
+> Phones never store the server's DeepSeek key: text chat, memory, compression, the agent and
+> attachment uploads all go `phone → your server → DeepSeek`. In server mode the server forwards
+> files to the Files API with the same key, so phones need no extra key. Custom endpoint mode keeps
+> attachments local to the request.
 
 ## Contents
 
@@ -424,8 +425,8 @@ Enter the following on first launch (Android / iOS):
 - **Server URL**: `http://<LAN-IP>:8090` (development) or `https://your-domain` (public)
 - **Access password**: the password configured on the web app (may be empty if unset)
 - Public deployments must use HTTPS; LAN HTTP is only for trusted Wi-Fi.
-- Text chat, memory, compression and the agent do not need a phone-side DeepSeek key. **Image / file
-  uploads** still use the DeepSeek Files API and require a key configured in the app.
+- Text chat, memory, compression and the agent do not need a phone-side DeepSeek key. In server mode
+  the server also proxies **image / file uploads** to the Files API, so the phone needs no key.
 
 ## Configuration
 
@@ -490,6 +491,7 @@ write tombstones; clients delete local copies after pulling them. The server val
 | `GET/PUT/DELETE` | `/api/sessions`, `/api/sessions/:id` | Session list / read / sync / delete |
 | `GET` | `/api/usage` | Tokens, speed, balance and cost |
 | `GET/POST/DELETE` | `/api/agent/*` | Workspace tree, files, SSH test, references |
+| `POST/DELETE` | `/api/files` | Server-mode attachment upload / delete (proxied to the DeepSeek Files API) |
 | `GET/DELETE` | `/api/memory/*` | Memory status, conclusions list / delete |
 | `GET/PUT` | `/api/server-config` | Runtime server config (keys are never echoed) |
 | `POST` | `/api/auth/login`, `/api/auth/logout`, `/api/auth/password` | Login / logout revocation / password change |

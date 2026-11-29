@@ -73,6 +73,16 @@ export const describeUploadError = (error: unknown): TranslationMessage => {
   ) {
     return { key: 'uploadParseFailed' }
   }
+  if (error instanceof ApiError && error.status === 404) {
+    return { key: 'uploadServerUnsupported' }
+  }
+  if (
+    error instanceof ApiError &&
+    error.status === 400 &&
+    error.message.includes('DeepSeek API Key')
+  ) {
+    return { key: 'uploadServerNoKey' }
+  }
   return { key: 'uploadFileStatusFailed' }
 }
 
