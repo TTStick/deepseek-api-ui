@@ -309,6 +309,8 @@ export const en = {
   uploadFileStatusUploading: 'Uploading...',
   uploadServerBusy: 'Server busy',
   uploadParseFailed: 'Parsing failed',
+  uploadServerUnsupported: 'This server does not support attachment uploads yet. Update the server and retry.',
+  uploadServerNoKey: 'The server has no DeepSeek API key configured, so attachments cannot be uploaded.',
   uploadFileCountLimit: 'Uploaded file limit reached ({limit} files). ',
   uploadStorageLimit: 'Uploaded file storage limit reached ({limit} GB). ',
   uploadDeleteFiles: 'Delete files',

@@ -109,7 +109,8 @@ const Input = ({
   )
   const agentEnabled = sessionAgent ?? globalAgent
   const apiKey = useSettings((state) => state.apiKey)
-  const uploadKey = customEndpoint ? null : apiKey
+  // 服务器模式由服务端代传附件，不需要手机上的 DeepSeek Key。
+  const uploadKey = customEndpoint ? null : serverMode ? 'server' : apiKey
   const isEditingTarget = useCallback(
     () =>
       Boolean(

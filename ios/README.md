@@ -168,6 +168,8 @@ Xcode 默认的 ad-hoc 签名即可。
 - **请求**：自定义 OpenAI/Anthropic/Responses endpoint 走原生 URLSession 流式转发；
   服务器模式与官方 DeepSeek 直连走页面 `fetch`（与 Android 相同的分支）。
 - **媒体**：最近 20 张照片（PHAsset）、224px 缩略图、HEIC→JPEG、相册保存、拍照/文件选择（系统 UI）。
+- **附件上传**：服务器模式由服务端 `/api/files` 代传 DeepSeek Files API，手机不需要额外配置 Key；
+  自定义 endpoint 模式保持本地附件。
 - **语音**：按住说话、电平动画、16k/mono/16-bit WAV、`/recording.wav` 一次性下发。
 - **导出**：历史 ZIP 分块写入 + Files 文档选择器（干净文件名）。
 - **内置浏览器**：独立 WKWebView（不注入桥）、工具栏/进度/错误重试/外部浏览器、edge-swipe 历史返回。
@@ -182,7 +184,7 @@ Xcode 默认的 ad-hoc 签名即可。
 - **表单输入**：为保留自定义长按选区，WKWebView 默认关闭原生文本交互；输入框在 `pointerdown`
   阶段动态开启、失焦后关闭，服务器地址/密码与搜索框可正常键入，聊天消息仍走自绘选区。
 
-自动化 UI 测试覆盖（`ios/WyDeepSeekUITests`，共 15 项：13 项 iPhone + 2 项 iPad-only）：
+自动化 UI 测试覆盖（`ios/WyDeepSeekUITests`，共 16 项：14 项 iPhone + 2 项 iPad-only）：
 
 1. `testStreamingReplyAndNativeStorage`：流式回复 + Markdown 代码块 + 原生 SQLite 落库
 2. `testKeyboardDrawerSettingsAndSelection`：键盘位置、长按菜单、自绘选区、抽屉、设置
@@ -203,6 +205,7 @@ Xcode 默认的 ad-hoc 签名即可。
 14. `testServerLoginTyping`：服务器登录页真实键入服务器地址与访问密码
     （覆盖 `isTextInteractionEnabled` 动态切换，防止 iOS 输入框“有键盘无文字”回归）
 15. `testSearchTyping`：抽屉搜索框自动聚焦后键入，验证程序化焦点下的输入
+16. `testServerModePhotoUpload`：服务器模式选图 → 服务端 `/api/files` 代传 → 发送 image block
 
 ## 测试
 
@@ -220,7 +223,7 @@ xcodebuild test -project ios/WyDeepSeek.xcodeproj -scheme WyDeepSeek \
   -derivedDataPath ios/build \
   -skip-testing:WyDeepSeekUITests/BridgeUITests/testTailscaleLoginThroughTunnelToNAS
 
-# 4. iPhone 完整回归（15 项；2 项 iPad-only 用例自动 skip；含真实 NAS 隧道）
+# 4. iPhone 完整回归（16 项；2 项 iPad-only 用例自动 skip；含真实 NAS 隧道）
 xcodebuild test -project ios/WyDeepSeek.xcodeproj -scheme WyDeepSeek \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
   -derivedDataPath ios/build

@@ -298,6 +298,8 @@ export const zh = {
   uploadFileStatusUploading: '上传中...',
   uploadServerBusy: '服务器繁忙',
   uploadParseFailed: '解析失败',
+  uploadServerUnsupported: '当前服务端版本不支持附件上传，请更新服务端',
+  uploadServerNoKey: '服务端未配置 DeepSeek API Key，无法上传附件',
   uploadFileCountLimit: '已上传文件数达到上限（{limit} 个），可 ',
   uploadStorageLimit: '已上传文件占用空间达到上限（{limit}GB），可 ',
   uploadDeleteFiles: '删除文件',

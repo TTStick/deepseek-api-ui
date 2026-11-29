@@ -26,6 +26,15 @@ const readBody = (req) =>
     req.on('end', () => resolve(data))
   })
 
+const readBuffer = (req) =>
+  new Promise((resolve) => {
+    const chunks = []
+    req.on('data', (chunk) => {
+      chunks.push(chunk)
+    })
+    req.on('end', () => resolve(Buffer.concat(chunks)))
+  })
+
 const json = (res, status, value) => {
   cors(res)
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
@@ -65,7 +74,7 @@ async function streamOpenAI(res) {
   res.end()
 }
 
-async function streamAnthropic(res) {
+async function streamAnthropic(res, text = reply) {
   sseHeaders(res)
   const write = (event, payload) => {
     res.write(`event: ${event}\n`)
@@ -85,7 +94,7 @@ async function streamAnthropic(res) {
     },
   })
   write('content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } })
-  for (const part of chunks(reply)) {
+  for (const part of chunks(text)) {
     write('content_block_delta', { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: part } })
     await sleep(18)
   }
@@ -117,9 +126,41 @@ const server = http.createServer(async (req, res) => {
     await streamOpenAI(res)
     return
   }
+  if (path === '/api/files' && req.method === 'POST') {
+    const body = await readBuffer(req)
+    json(res, 200, { id: 'file_mock_1', object: 'file', bytes: body.length })
+    return
+  }
+  if (path.startsWith('/api/files/') && req.method === 'DELETE') {
+    cors(res)
+    res.writeHead(204)
+    res.end()
+    return
+  }
   if (path === '/api/chat' && req.method === 'POST') {
-    await readBody(req)
-    await streamAnthropic(res)
+    const body = await readBody(req)
+    let images = 0
+    try {
+      const parsed = JSON.parse(body)
+      const messages = parsed?.request?.messages
+      if (Array.isArray(messages)) {
+        images = messages.reduce(
+          (count, message) =>
+            count +
+            (Array.isArray(message?.content)
+              ? message.content.filter(
+                  (block) => block?.type === 'image' || block?.type === 'document'
+                ).length
+              : 0),
+          0
+        )
+      }
+    } catch {
+      // ignore malformed mock body
+    }
+    await streamAnthropic(res, images > 0 ? `${reply}
+
+images=${images}` : reply)
     return
   }
   if (path === '/api/auth/login' && req.method === 'POST') {

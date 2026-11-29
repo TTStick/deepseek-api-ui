@@ -107,9 +107,22 @@ export const verifyApiKey = async (apiKey: string, signal?: AbortSignal): Promis
   })
 }
 
+/** 服务器模式下上传走自建服务端，手机不需要保存 DeepSeek Key。 */
+const serverFileRequest = (path: string, init: RequestInit): Promise<Response> => {
+  const { url, token } = useServerConfig.getState()
+  return request(`${url.replace(/\/+$/, '')}/api${path}`, {
+    ...init,
+    headers: {
+      ...(init.headers as Record<string, string> | undefined),
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
 /**
  * POST /anthropic/v1/files 上传附件（不设过期时间，会话里的历史附件一直可用）。
  * purpose 为 null 时不传该字段（图片）；purpose 必须排在 file 之前。
+ * 服务器模式交给服务端代传，自定义 endpoint 模式不落盘（调用方不会触发上传）。
  */
 export const uploadFile = async (
   apiKey: string,
@@ -117,6 +130,22 @@ export const uploadFile = async (
   purpose: FilePurpose | null,
   signal?: AbortSignal
 ): Promise<FileObject> => {
+  if (isServerMode()) {
+    const query = new URLSearchParams({ name: file.name })
+    if (file.type) {
+      query.set('type', file.type)
+    }
+    if (purpose) {
+      query.set('purpose', purpose)
+    }
+    const response = await serverFileRequest(`/files?${query.toString()}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: file,
+      signal,
+    })
+    return (await response.json()) as FileObject
+  }
   const form = new FormData()
   if (purpose) {
     form.append('purpose', purpose)
@@ -137,6 +166,13 @@ export const deleteFile = async (
   fileId: string,
   signal?: AbortSignal
 ): Promise<void> => {
+  if (isServerMode()) {
+    await serverFileRequest(`/files/${encodeURIComponent(fileId)}`, {
+      method: 'DELETE',
+      signal,
+    })
+    return
+  }
   await request(`${ANTHROPIC_BASE_URL}/files/${encodeURIComponent(fileId)}`, {
     method: 'DELETE',
     headers: anthropicHeaders(apiKey, true),
